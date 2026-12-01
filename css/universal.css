@@ -3487,6 +3487,32 @@ html.omnx-article-open body {
   margin-top: clamp(1.8rem, 3vw, 2.6rem);
 }
 
+/* Secondary manual link for returning trial participants */
+.trial-manual-link {
+  margin: 1.15rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.trial-manual-link a {
+  display: inline-block;
+  padding-block: 0.3rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.trial-manual-link a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.trial-manual-link a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* Primary CTA: warm black, more premium than blue here */
 .final-cta__primary {
   --_bg: rgba(20, 18, 15, 0.94);
@@ -4954,5 +4980,507 @@ html.omnx-modal-lock body{
 
   .pillar-bubble__content p {
     font-size: 0.64rem;
+  }
+}
+
+/* OMGO tester manual */
+@media (prefers-reduced-motion: no-preference) {
+  html.omgo-manual-page {
+    scroll-behavior: smooth;
+  }
+}
+
+.floating-tab-bar--manual .floating-tab-bar__inner {
+  background: #f4f6efbf;
+}
+
+.omgo-manual {
+  --manual-ink: #20221e;
+  --manual-muted: #555b51;
+  --manual-line: #dcdfd5;
+  --manual-paper: #f7f7f1;
+  --manual-link: #2455a6;
+  background: var(--manual-paper);
+  color: var(--manual-ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.omgo-manual h1,
+.omgo-manual h2,
+.omgo-manual h3,
+.omgo-manual__eyebrow,
+.omgo-manual__contents,
+.omgo-manual__gesture,
+.omgo-manual summary {
+  font-family: var(--font-heading);
+}
+
+.omgo-manual h1,
+.omgo-manual h2,
+.omgo-manual h3,
+.omgo-manual p {
+  margin: 0;
+}
+
+.omgo-manual h1,
+.omgo-manual h2,
+.omgo-manual h3 {
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.omgo-manual h1 {
+  font-size: clamp(3rem, 6vw, 6.25rem);
+  font-weight: 600;
+  letter-spacing: -0.048em;
+}
+
+.omgo-manual h2 {
+  font-size: clamp(2rem, 4vw, 3.15rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.omgo-manual h3 {
+  font-size: 1.16rem;
+  font-weight: 600;
+}
+
+.omgo-manual .omgo-manual__eyebrow {
+  margin: 0 0 0.55rem;
+  color: var(--manual-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.omgo-manual a:focus-visible,
+.omgo-manual summary:focus-visible {
+  outline: 2px solid var(--accent-1);
+  outline-offset: 3px;
+}
+
+.omgo-manual [id] {
+  scroll-margin-top: 1.25rem;
+}
+
+.omgo-manual__hero {
+  background: radial-gradient(ellipse at top right, #323b36 0%, #171b19 52%, #111413 100%);
+  color: #fff;
+}
+
+.omgo-manual__hero-nav,
+.omgo-manual__hero-inner,
+.omgo-manual__layout {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.1rem, 5vw, 4rem);
+}
+
+.omgo-manual__hero-nav {
+  padding-top: 0.6rem;
+  font-size: 0.92rem;
+}
+
+.omgo-manual__hero-inner,
+.omgo-manual__layout {
+  display: grid;
+}
+
+.omgo-manual__hero-inner {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  padding-block: clamp(1rem, 3.5vw, 3rem) clamp(2.75rem, 7vw, 6.5rem);
+}
+
+.omgo-manual__hero .omgo-manual__eyebrow,
+.omgo-manual__hero .omgo-manual__intro {
+  color: #e2e7dc;
+}
+
+.omgo-manual__hero .omgo-manual__intro {
+  max-width: 36ch;
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.7vw, 1.16rem);
+}
+
+.omgo-manual__hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1.1rem;
+  margin-top: 1.4rem;
+}
+
+.omgo-manual .cta-button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  text-align: center;
+}
+
+.omgo-manual__hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  color: inherit;
+  text-underline-offset: 0.23em;
+}
+
+.omgo-manual__hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(1rem, 2.5vw, 2rem);
+  box-shadow: 0 1.5rem 4rem -1.5rem #000a;
+}
+
+.omgo-manual__layout {
+  grid-template-columns: minmax(10.5rem, 13rem) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding-block: clamp(2.25rem, 6vw, 5rem);
+}
+
+.omgo-manual__contents {
+  position: sticky;
+  top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--manual-line);
+  border-radius: 1.1rem;
+  background: #fff;
+}
+
+.omgo-manual__contents .omgo-manual__eyebrow {
+  padding-inline: 0.55rem;
+}
+
+.omgo-manual__contents ol {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.omgo-manual__contents a {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.55rem;
+  color: var(--manual-ink);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.omgo-manual__contents a:hover,
+.omgo-manual__contents a:focus-visible {
+  background: var(--manual-paper);
+}
+
+.omgo-manual__guide {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.omgo-manual__section,
+.omgo-manual__help {
+  min-width: 0;
+}
+
+.omgo-manual__section + .omgo-manual__section {
+  padding-top: clamp(1.8rem, 4vw, 2.8rem);
+  border-top: 1px solid var(--manual-line);
+}
+
+.omgo-manual__section h2 + p,
+.omgo-manual__section h2 + ul,
+.omgo-manual__panel h3 + dl,
+.omgo-manual__help h2 + p,
+.omgo-manual__notice h3 + p,
+.omgo-manual__notice h3 + ul {
+  margin-top: 0.6rem;
+}
+
+.omgo-manual__section ul,
+.omgo-manual__action-body ol {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+.omgo-manual__section li + li {
+  margin-top: 0.28rem;
+}
+
+.omgo-manual__guide a:not(.cta-button) {
+  color: var(--manual-link);
+  text-underline-offset: 0.2em;
+}
+
+.omgo-manual__actions,
+.omgo-manual__panel,
+.omgo-manual__notice,
+.omgo-manual .omgo-manual__cross-link {
+  margin-top: 1rem;
+}
+
+.omgo-manual__panel,
+.omgo-manual__notice,
+.omgo-manual__help {
+  padding: clamp(1rem, 3vw, 1.55rem);
+  border: 1px solid var(--manual-line);
+  border-radius: 1.1rem;
+  background: #fff;
+}
+
+.omgo-manual__notice {
+  border-color: #e6d8b9;
+  background: #fbf2de;
+}
+
+.omgo-manual__notice p + p,
+.omgo-manual__notice ul + p,
+.omgo-manual__action-body p + p,
+.omgo-manual__action-body ol + p {
+  margin-top: 0.65rem;
+}
+
+.omgo-manual__actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.omgo-manual__action {
+  min-width: 0;
+  border: 1px solid var(--manual-line);
+  border-radius: 0.95rem;
+  background: #fff;
+}
+
+.omgo-manual__action[open],
+.omgo-manual__action:target {
+  border-color: #aebdaf;
+}
+
+.omgo-manual__action summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem 0.75rem;
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: 0.76rem 3rem 0.76rem 1rem;
+  border-radius: inherit;
+  font-size: 1.07rem;
+  font-weight: 600;
+  line-height: 1.25;
+  list-style: none;
+  cursor: pointer;
+}
+
+.omgo-manual__action summary::-webkit-details-marker {
+  display: none;
+}
+
+.omgo-manual__action summary::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.38rem);
+  right: 1.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--manual-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.omgo-manual__action[open] summary::after {
+  transform: translateY(0.24rem) rotate(225deg);
+}
+
+.omgo-manual__gesture {
+  padding: 0.25rem 0.62rem;
+  border-radius: 100rem;
+  background: #eef1e9;
+  color: #3c4840;
+  font-size: 0.77rem;
+  font-weight: 500;
+}
+
+.omgo-manual__action-body {
+  padding: 0 1rem 1rem;
+}
+
+.omgo-manual__action-body ol {
+  margin-top: 0;
+}
+
+.omgo-manual__video {
+  margin: 1rem 0 0;
+}
+
+.omgo-manual__video:first-child {
+  margin-top: 0;
+}
+
+.omgo-manual__video figcaption {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.omgo-manual__video iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0.65rem;
+  background: #111413;
+}
+
+.omgo-manual__video a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.omgo-manual__action-body video,
+.omgo-manual__action-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.65rem;
+}
+
+.omgo-manual__lights {
+  margin: 0;
+}
+
+.omgo-manual__lights div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+  border-top: 1px solid var(--manual-line);
+}
+
+.omgo-manual__lights dt {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.omgo-manual__lights dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.omgo-manual__leds {
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.omgo-manual__leds--green { color: #217048; }
+.omgo-manual__leds--red { color: #ff4d43; }
+.omgo-manual__leds--orange { color: #ffa953; }
+
+.omgo-manual__states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.omgo-manual__states li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--manual-line);
+  border-radius: 0.8rem;
+  background: #fff;
+  line-height: 1.3;
+}
+
+.omgo-manual__states li + li {
+  margin: 0;
+}
+
+.omgo-manual__states small {
+  color: var(--manual-muted);
+}
+
+.omgo-manual__help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #e9eee7;
+  margin-top: 6em;
+}
+
+.omgo-manual__help h2 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.omgo-manual__end-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .omgo-manual__hero-inner,
+  .omgo-manual__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .omgo-manual__layout {
+    gap: 2rem;
+  }
+
+  .omgo-manual__contents {
+    position: static;
+  }
+
+  .omgo-manual__contents ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .omgo-manual__states {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .omgo-manual__states li {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.55rem;
+  }
+
+  .omgo-manual__states small {
+    grid-column: 2;
+  }
+
+  .omgo-manual__lights dt {
+    display: block;
+  }
+
+  .omgo-manual__lights .omgo-manual__leds {
+    display: block;
   }
 }

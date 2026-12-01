@@ -77,10 +77,17 @@
 
   const isPrelaunch = path === "pre-launch-sign-up.html";
   const isContact = path === "support.html";
+  const isManual = document.querySelector("[data-omgo-manual]");
+  const homeHref = "./";
 
   let items = [];
 
-  if (isHome) {
+  if (isManual) {
+    items = [
+      { label: "Scroll to top", href: "#omgo-topics", key: "manual-topics" },
+      { label: "Contact us", href: "support.html", key: "support" },
+    ];
+  } else if (isHome) {
     items = [
       {
         label: "Pre-launch",
@@ -97,7 +104,7 @@
     items = [
       {
         label: "OMNX Home",
-        href: "https://myomnx.com",
+        href: homeHref,
         key: "home",
       },
       {
@@ -110,7 +117,7 @@
     items = [
       {
         label: "OMNX Home",
-        href: "https://myomnx.com",
+        href: homeHref,
         key: "home",
       },
       {
@@ -123,7 +130,7 @@
     items = [
       {
         label: "OMNX Home",
-        href: "https://myomnx.com",
+        href: homeHref,
         key: "home",
       },
       {
@@ -136,7 +143,7 @@
 
   const nav = document.createElement("nav");
   nav.id = "omnxFloatingTabs";
-  nav.className = "floating-tab-bar";
+  nav.className = isManual ? "floating-tab-bar floating-tab-bar--manual" : "floating-tab-bar";
   nav.setAttribute("aria-label", "OMNX quick navigation");
 
   nav.innerHTML = `
@@ -2002,4 +2009,65 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   // Bind forms (including after partial injection)
   document.addEventListener("DOMContentLoaded", bindAll);
   document.addEventListener("partials:loaded", bindAll);
+})();
+
+// ================= OMGO TESTER MANUAL =================
+(() => {
+  const manual = document.querySelector("[data-omgo-manual]");
+  if (!manual) return;
+
+  function syncActionMedia(action) {
+    action.querySelectorAll("[data-omgo-video]").forEach((slot) => {
+      const existingPlayer = slot.querySelector("iframe");
+      if (!action.open) {
+        // Removing the player stops playback when its instruction is closed.
+        existingPlayer?.remove();
+        return;
+      }
+      if (existingPlayer) return;
+
+      const link = slot.querySelector("a[href]");
+      if (!link) return;
+      const url = new URL(link.href);
+      if (url.origin !== "https://player.vimeo.com") return;
+      url.searchParams.set("autoplay", "0");
+      url.searchParams.set("playsinline", "1");
+      url.searchParams.set("initial_quality", "1080p");
+      url.searchParams.set("loop", "1");
+
+      const player = document.createElement("iframe");
+      player.src = url.href;
+      player.title = slot.dataset.omgoVideo;
+      player.width = "640";
+      player.height = "360";
+      player.loading = "lazy";
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      player.allow = "fullscreen; picture-in-picture; encrypted-media";
+      player.allowFullscreen = true;
+      link.before(player);
+    });
+
+    if (!action.open) action.querySelectorAll("video, audio").forEach((media) => media.pause());
+  }
+
+  function openLinkedAction(hash) {
+    const action = document.getElementById(hash.slice(1));
+    if (action?.matches("details.omgo-manual__action") && manual.contains(action)) {
+      action.open = true;
+    }
+  }
+
+  manual.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (link) openLinkedAction(link.hash);
+  });
+
+  window.addEventListener("hashchange", () => openLinkedAction(window.location.hash));
+  openLinkedAction(window.location.hash);
+
+  manual.querySelectorAll("details.omgo-manual__action").forEach((action) => {
+    action.addEventListener("toggle", () => syncActionMedia(action));
+    if (action.open) syncActionMedia(action);
+  });
 })();
