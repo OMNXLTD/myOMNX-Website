@@ -68,15 +68,12 @@
 
   ensureFloatingTabGlassFilter();
 
-  const path = window.location.pathname.split("/").pop() || "index.html";
+  const page = (window.location.pathname.split("/").pop() || "index")
+    .replace(/\.html$/i, "");
 
-  const isHome =
-    path === "" ||
-    path === "index.html" ||
-    path === "/";
-
-  const isPrelaunch = path === "pre-launch-sign-up.html";
-  const isContact = path === "support.html";
+  const isHome = page === "index";
+  const isPrelaunch = page === "pre-launch-sign-up";
+  const isContact = page === "support";
   const isManual = document.querySelector("[data-omgo-manual]");
   const homeHref = "./";
 
@@ -85,18 +82,18 @@
   if (isManual) {
     items = [
       { label: "Scroll to top", href: "#omgo-topics", key: "manual-topics" },
-      { label: "Contact us", href: "support.html", key: "support" },
+      { label: "Contact us", href: "support", key: "support" },
     ];
   } else if (isHome) {
     items = [
       {
         label: "Pre-launch",
-        href: "pre-launch-sign-up.html",
+        href: "pre-launch-sign-up",
         key: "prelaunch",
       },
       {
         label: "Contact us",
-        href: "support.html",
+        href: "support",
         key: "support",
       },
     ];
@@ -109,7 +106,7 @@
       },
       {
         label: "Contact us",
-        href: "support.html",
+        href: "support",
         key: "support",
       },
     ];
@@ -122,7 +119,7 @@
       },
       {
         label: "Pre-launch",
-        href: "pre-launch-sign-up.html",
+        href: "pre-launch-sign-up",
         key: "prelaunch",
       },
     ];
@@ -135,7 +132,7 @@
       },
       {
         label: "Pre-launch",
-        href: "pre-launch-sign-up.html",
+        href: "pre-launch-sign-up",
         key: "prelaunch",
       },
     ];
@@ -1644,7 +1641,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
                   <input class="omnx-newsletter-input" id="omnxNewsletterEmail" name="email" type="email"
                   placeholder="name@email.com" autocomplete="email" inputmode="email" required />
 
-                  <p class="policy secondary">By subscribing you agree to receive emails. Unsubscribe anytime. See <a class="policy-link secondary" href="privacy-notice.html">Privacy</a> Notice.</p>
+                  <p class="policy secondary">By subscribing you agree to receive emails. Unsubscribe anytime. See <a class="policy-link secondary" href="privacy-notice">Privacy</a> Notice.</p>
 
                   <p class="omnx-newsletter-status" data-newsletter-status data-omnx-status aria-live="polite"></p>
 
