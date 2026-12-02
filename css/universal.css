@@ -5484,3 +5484,113 @@ html.omnx-modal-lock body{
     display: block;
   }
 }
+
+/* Standalone OMGO tester feedback page */
+.omgo-feedback {
+  min-height: 100vh;
+  background: #f7f7f1;
+  color: #20221e;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.omgo-feedback__wrap {
+  box-sizing: border-box;
+  max-width: 54rem;
+  margin-inline: auto;
+  padding-left: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left));
+  padding-right: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right));
+}
+
+.omgo-feedback__header {
+  padding-top: max(clamp(1.75rem, 5.5vw, 3.75rem), calc(env(safe-area-inset-top) + 1rem));
+  padding-bottom: clamp(1.5rem, 4vw, 2.75rem);
+  background: radial-gradient(ellipse at top right, #323b36 0%, #171b19 58%, #111413 100%);
+  color: #fff;
+}
+
+.omgo-feedback__eyebrow {
+  margin: 0 0 0.55rem;
+  color: #e2e7dc;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.omgo-feedback h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 6vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.omgo-feedback__intro {
+  max-width: 52ch;
+  margin: 0.75rem 0 0;
+  color: #e2e7dc;
+}
+
+.omgo-feedback__main {
+  padding-top: 0.85rem;
+}
+
+.omgo-feedback__form-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.85rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.95rem;
+}
+
+.omgo-feedback__form-tools p {
+  margin: 0;
+}
+
+.omgo-feedback a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  color: #254b83;
+  text-underline-offset: 0.2em;
+}
+
+.omgo-feedback__open {
+  font-weight: 600;
+}
+
+.omgo-feedback a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.omgo-feedback a:focus-visible,
+.omgo-feedback__frame:focus-visible {
+  outline: 2px solid #254b83;
+  outline-offset: 3px;
+}
+
+.omgo-feedback__frame {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(30rem, 85vh, 64rem);
+  height: clamp(30rem, 85svh, 64rem);
+  border: 1px solid #dcdfd5;
+  border-radius: 0.95rem;
+  background: #fff;
+}
+
+.omgo-feedback__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding-top: 0.45rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  font-size: 0.88rem;
+}
