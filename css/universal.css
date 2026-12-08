@@ -5393,33 +5393,179 @@ html.omnx-modal-lock body{
 .omgo-manual__leds--red { color: #ff4d43; }
 .omgo-manual__leds--orange { color: #ffa953; }
 
+.omgo-manual__pulse-cycle {
+  --cycle-gap: clamp(2.65rem, 14vw, 5.5rem);
+  max-width: 31rem;
+  margin: 1.2rem auto 1.5rem;
+}
+
 .omgo-manual__states {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 1rem 0 0;
+  grid-template-columns: minmax(0, 1fr) var(--cycle-gap) minmax(0, 1fr);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.omgo-manual__states li {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 0.25rem;
-  padding: 0.75rem;
-  border: 1px solid var(--manual-line);
-  border-radius: 0.8rem;
-  background: #fff;
-  line-height: 1.3;
+.omgo-manual__state--playback {
+  grid-column: 1 / -1;
+}
+
+.omgo-manual__state--ready {
+  grid-area: 2 / 3;
+  position: relative;
+}
+
+.omgo-manual__state--recording {
+  grid-area: 2 / 1;
 }
 
 .omgo-manual__states li + li {
   margin: 0;
 }
 
-.omgo-manual__states small {
+.omgo-manual__state-card {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 4.75rem;
+  height: 100%;
+  gap: 0.25rem;
+  padding: 0.55rem 0.4rem;
+  border: 1px solid var(--manual-line);
+  border-radius: 0.8rem;
+  background: #fff;
+  font-size: clamp(0.875rem, 1.8vw, 1rem);
+  line-height: 1.24;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.omgo-manual__state--playback .omgo-manual__state-card {
+  width: calc((100% - var(--cycle-gap)) / 2);
+  height: auto;
+  margin-inline: auto;
+}
+
+.omgo-manual__state-card small {
   color: var(--manual-muted);
+}
+
+.omgo-manual__control-diagrams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.omgo-manual__control-diagram {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(0.75rem, 2vw, 1.15rem);
+  border: 1px solid var(--manual-line);
+  border-radius: 1rem;
+  background: #f0f2eb;
+}
+
+.omgo-manual__control-diagram h3 {
+  margin-bottom: 0.7rem;
+}
+
+.omgo-manual__control-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.omgo-manual__control-lane {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 6.5rem;
+  padding-inline: 0.25rem;
+}
+
+.omgo-manual__control-lane .omgo-manual__diagram-gesture {
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+}
+
+.omgo-manual__control-diagram figcaption {
+  margin-top: 0.7rem;
+  color: var(--manual-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.omgo-manual__cycle-lane {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(4rem, 16vw, 6rem);
+}
+
+/* Gesture diagram colours */
+.omgo-manual [data-omgo-diagram="long-press"] { --diagram-accent: #855137; }
+.omgo-manual [data-omgo-diagram="double-tap"] { --diagram-accent: #2e55b2; }
+.omgo-manual [data-omgo-diagram="single-tap"] { --diagram-accent: #176b62; }
+
+.omgo-manual__cycle-arrows,
+.omgo-manual__cycle-return,
+.omgo-manual__control-arrows {
+  position: absolute;
+  fill: none;
+  stroke: var(--diagram-accent, var(--manual-link));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.omgo-manual__cycle-arrows path,
+.omgo-manual__cycle-return path,
+.omgo-manual__control-arrows path {
+  vector-effect: non-scaling-stroke;
+}
+
+.omgo-manual__cycle-arrows,
+.omgo-manual__control-arrows {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.omgo-manual__cycle-return {
+  top: 50%;
+  right: 100%;
+  width: var(--cycle-gap);
+  height: 1.75rem;
+  transform: translateY(-50%);
+}
+
+.omgo-manual__diagram-gesture {
+  z-index: 1;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 100rem;
+  background: var(--diagram-accent, var(--manual-link));
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.omgo-manual__pulse-cycle figcaption {
+  margin-top: 0.75rem;
+  color: var(--manual-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.omgo-manual__pulse-cycle figcaption span {
+  display: block;
+  margin-top: 0.25rem;
 }
 
 .omgo-manual__help {
@@ -5463,19 +5609,6 @@ html.omnx-modal-lock body{
 }
 
 @media (max-width: 420px) {
-  .omgo-manual__states {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .omgo-manual__states li {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.55rem;
-  }
-
-  .omgo-manual__states small {
-    grid-column: 2;
-  }
-
   .omgo-manual__lights dt {
     display: block;
   }

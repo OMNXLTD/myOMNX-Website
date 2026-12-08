@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&amp;display=swap" rel="stylesheet" />
-  <link href="css/universal.css?v=manual-home-2" rel="stylesheet" type="text/css" />
+  <link href="css/universal.css?v=manual-control-diagrams-4" rel="stylesheet" type="text/css" />
   <link href="assets/favicon.jpg" rel="shortcut icon" type="image/x-icon" />
   <link href="assets/webclip.jpg" rel="apple-touch-icon" />
   <meta name="description" content="The OMNX tester guide to charging and using OMGO-mini and OMGO-sphere, including Flow mode, Pulse mode and safety." />
@@ -123,9 +123,41 @@
           <p class="omgo-manual__eyebrow">03 / Quick reference</p>
           <h2 id="omgo-controls-title">One button, three gestures</h2>
           <p>What the button does depends on whether OMGO is off or already in a mode. Open an action to see the steps.</p>
+          <div class="omgo-manual__control-diagrams">
+            <figure class="omgo-manual__control-diagram" data-omgo-diagram="long-press">
+              <h3>Turn OMGO on or off</h3>
+              <div class="omgo-manual__control-track" aria-hidden="true">
+                <div class="omgo-manual__state-card"><strong>Off</strong></div>
+                <div class="omgo-manual__control-lane">
+                  <svg class="omgo-manual__control-arrows" viewBox="0 0 120 60" preserveAspectRatio="none" focusable="false">
+                    <path d="M8 11 H112 M102 5 L112 11 L102 17" />
+                    <path d="M112 49 H8 M18 43 L8 49 L18 55" />
+                  </svg>
+                  <span class="omgo-manual__diagram-gesture">Long press</span>
+                </div>
+                <div class="omgo-manual__state-card"><strong>On</strong></div>
+              </div>
+              <figcaption>Press and hold to turn OMGO on and enter <a href="#omgo-flow">Flow mode</a> by default. Press and hold in either mode to turn it off.</figcaption>
+            </figure>
+            <figure class="omgo-manual__control-diagram" data-omgo-diagram="double-tap">
+              <h3>Switch modes</h3>
+              <div class="omgo-manual__control-track" aria-hidden="true">
+                <div class="omgo-manual__state-card"><strong>Flow mode</strong><small>Continuous vibration</small></div>
+                <div class="omgo-manual__control-lane">
+                  <svg class="omgo-manual__control-arrows" viewBox="0 0 120 60" preserveAspectRatio="none" focusable="false">
+                    <path d="M8 11 H112 M102 5 L112 11 L102 17" />
+                    <path d="M112 49 H8 M18 43 L8 49 L18 55" />
+                  </svg>
+                  <span class="omgo-manual__diagram-gesture">Double tap</span>
+                </div>
+                <div class="omgo-manual__state-card"><strong>Pulse mode</strong><small>Custom rhythms</small></div>
+              </div>
+              <figcaption><strong>Double-tap</strong> to switch from <a href="#omgo-flow">Flow mode</a> to <a href="#omgo-pulse">Pulse mode</a>, or back again.</figcaption>
+            </figure>
+          </div>
           <div class="omgo-manual__actions">
             <details class="omgo-manual__action" id="omgo-power-on">
-              <summary><span>Turn on from off</span><span class="omgo-manual__gesture">Press and hold</span></summary>
+              <summary><span>Turn on from off</span><span class="omgo-manual__gesture">Long press</span></summary>
               <div class="omgo-manual__action-body">
                 <p>With OMGO off, press and hold the button to turn it on or enter <a href="#omgo-flow">Flow mode</a>.</p>
                 <figure class="omgo-manual__video" data-omgo-video="Turn OMGO on">
@@ -134,18 +166,18 @@
               </div>
             </details>
             <details class="omgo-manual__action" id="omgo-switch-mode">
-              <summary><span>Switch modes</span><span class="omgo-manual__gesture">Double-click</span></summary>
+              <summary><span>Switch modes</span><span class="omgo-manual__gesture">Double tap</span></summary>
               <div class="omgo-manual__action-body">
-                <p>With OMGO on, press the button twice quickly to switch between <a href="#omgo-flow">Flow</a> and <a href="#omgo-pulse">Pulse</a>.</p>
+                <p>With OMGO on, press the button twice quickly (or double-tap) to switch between <a href="#omgo-flow">Flow mode</a> and <a href="#omgo-pulse">Pulse mode</a>.</p>
                 <figure class="omgo-manual__video" data-omgo-video="Switch between Flow and Pulse">
                   <a href="https://player.vimeo.com/video/1251692808?autopause=0&amp;app_id=58479" target="_blank" rel="noopener">Watch the mode switch on Vimeo</a>
                 </figure>
               </div>
             </details>
             <details class="omgo-manual__action" id="omgo-power-off">
-              <summary><span>Turn off from either mode</span><span class="omgo-manual__gesture">Press and hold</span></summary>
+              <summary><span>Turn off from either mode</span><span class="omgo-manual__gesture">Long press</span></summary>
               <div class="omgo-manual__action-body">
-                <p>Press and hold the button to turn OMGO off immediately, whether you are in <a href="#omgo-flow">Flow</a> or <a href="#omgo-pulse">Pulse</a> mode.</p>
+                <p>Press and hold the button to turn OMGO off immediately, whether you are in <a href="#omgo-flow">Flow mode</a> or <a href="#omgo-pulse">Pulse mode</a>.</p>
                 <figure class="omgo-manual__video" data-omgo-video="Turn OMGO off from either mode">
                   <a href="https://player.vimeo.com/video/1251692852?autopause=0&amp;app_id=58479" target="_blank" rel="noopener">Watch how to turn OMGO off on Vimeo</a>
                 </figure>
@@ -190,22 +222,49 @@
         <section class="omgo-manual__section" id="omgo-pulse" aria-labelledby="omgo-pulse-title">
           <p class="omgo-manual__eyebrow">05 / Record a rhythm</p>
           <h2 id="omgo-pulse-title">Pulse mode</h2>
-          <p>Double-click from Flow mode to enter Pulse. The lights indicate whether the device is playing, ready to record or recording.</p>
+          <p>Double-tap from Flow mode to enter Pulse. The lights indicate whether the device is playing, ready to record or recording.</p>
 
-          <ol class="omgo-manual__states" aria-label="Pulse mode sequence">
-            <li><strong>Playback</strong><small>Orange lights <span class="omgo-manual__leds omgo-manual__leds--orange" aria-hidden="true">●</span></small></li>
-            <li><strong>Ready to record</strong><small>Steady red light <span class="omgo-manual__leds omgo-manual__leds--red" aria-hidden="true">●</span></small></li>
-            <li><strong>Recording</strong><small>Pulsing red light <span class="omgo-manual__leds omgo-manual__leds--red" aria-hidden="true">●</span></small></li>
-          </ol>
+          <figure class="omgo-manual__pulse-cycle" data-omgo-diagram="single-tap">
+            <ol class="omgo-manual__states" role="list" aria-label="Pulse states in tap order">
+              <li class="omgo-manual__state--playback">
+                <div class="omgo-manual__state-card">
+                  <strong>Playback</strong>
+                  <small><span class="omgo-manual__leds omgo-manual__leds--orange" aria-hidden="true">●</span> Orange lights</small>
+                </div>
+                <div class="omgo-manual__cycle-lane" aria-hidden="true">
+                  <svg class="omgo-manual__cycle-arrows" viewBox="0 0 360 96" preserveAspectRatio="none" focusable="false">
+                    <path d="M215 8 C254 18 287 43 288 87 M280 77 L288 87 L295 76" />
+                    <path d="M72 87 C73 43 106 18 145 8 M134 5 L145 8 L138 17" />
+                  </svg>
+                  <span class="omgo-manual__diagram-gesture">Single tap</span>
+                </div>
+              </li>
+              <li class="omgo-manual__state--ready">
+                <div class="omgo-manual__state-card">
+                  <strong>Ready to record</strong>
+                  <small><span class="omgo-manual__leds omgo-manual__leds--red" aria-hidden="true">●</span> Steady red light</small>
+                </div>
+                <svg class="omgo-manual__cycle-return" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path d="M56 9 Q33 27 8 10 M10 19 L8 10 L18 10" />
+                </svg>
+              </li>
+              <li class="omgo-manual__state--recording">
+                <div class="omgo-manual__state-card">
+                  <strong>Recording</strong>
+                  <small><span class="omgo-manual__leds omgo-manual__leds--red" aria-hidden="true">●</span> Pulsing red light</small>
+                </div>
+              </li>
+            </ol>
+            <figcaption>
+              <strong>Tap once</strong> to move to the next state. A tap during Recording brings you back to Playback.
+              <span>Without a tap, OMGO returns to Playback after <strong>4 seconds</strong> in Ready to record or <strong>10 seconds</strong> in Recording.</span>
+            </figcaption>
+          </figure>
           <div class="omgo-manual__actions">
             <details class="omgo-manual__action" id="omgo-record-start">
               <summary><span>Get ready and start recording</span></summary>
               <div class="omgo-manual__action-body">
-                <ol>
-                  <li>If the lights are orange, tap once to get ready to record. The light turns steady red.</li>
-                  <li>When the light is steady red, tap once to start recording. The red light starts pulsing.</li>
-                </ol>
-                <p>If you wait longer than <strong>4 seconds</strong> without starting the recording, OMGO automatically returns to playback.</p>
+                <p>See the video to learn how to navigate through <strong>pulse mode.</strong></p>
                 <figure class="omgo-manual__video" data-omgo-video="Get ready and start recording">
                   <a href="https://player.vimeo.com/video/1251692855?autopause=0&amp;app_id=58479" target="_blank" rel="noopener">Watch how to start recording on Vimeo</a>
                 </figure>
