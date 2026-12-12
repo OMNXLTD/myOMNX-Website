@@ -386,7 +386,7 @@
       byline: "0",
       portrait: "0",
     }).toString();
-    url.searchParams.set("initial_quality", "4k");
+    url.searchParams.set("initial_quality", "1080p");
     url.searchParams.set("quality", "4k");
     url.searchParams.set("preload", "auto");
 
@@ -2048,8 +2048,8 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   }
 
   function openLinkedAction(hash) {
-    const action = document.getElementById(hash.slice(1));
-    if (action?.matches("details.omgo-manual__action") && manual.contains(action)) {
+    const action = document.getElementById(hash.slice(1))?.closest("details.omgo-manual__action");
+    if (action && manual.contains(action)) {
       action.open = true;
     }
   }

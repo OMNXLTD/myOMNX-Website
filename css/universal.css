@@ -5323,12 +5323,47 @@ html.omnx-modal-lock body{
   margin-top: 0;
 }
 
+.omgo-manual__speed-table {
+  width: 100%;
+  border: 1px solid var(--manual-line);
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.omgo-manual__speed-table th,
+.omgo-manual__speed-table td {
+  padding: clamp(0.45rem, 2vw, 0.75rem);
+  border-bottom: 1px solid var(--manual-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.omgo-manual__speed-table thead {
+  background: #eef1e9;
+}
+
+.omgo-manual__speed-table th[scope="row"] {
+  width: 24%;
+}
+
+.omgo-manual__video-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 .omgo-manual__video {
   margin: 1rem 0 0;
 }
 
 .omgo-manual__video:first-child {
   margin-top: 0;
+}
+
+.omgo-manual__video-pair .omgo-manual__video {
+  min-width: 0;
+  margin: 0;
 }
 
 .omgo-manual__video figcaption {
