@@ -2068,3 +2068,549 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     if (action.open) syncActionMedia(action);
   });
 })();
+
+
+// ================= OMGO-SPHERE • SECTION 7 =================
+(() => {
+  const root = document.querySelector('[data-sphere-solver]');
+  if (!root) return;
+  const dropdown = root.closest('details');
+  const $ = selector => root.querySelector(selector);
+
+    // OMGO-sphere shortest-path search. Colour IDs are the integers 0…5.
+  // Inputs are location keys, even after a twist. No field is derived from a neighbour.
+  const edges = Object.freeze(['FT','FR','FL','TR','TL','LR']);
+  const centres = Object.freeze(['T','R','L']);
+  const fields = Object.freeze([...edges,
+    'T.FT','T.TR','T.TL', 'R.TR','R.FR','R.LR', 'L.TL','L.LR','L.FL']);
+  const cycles = Object.freeze({
+    F: Object.freeze(['FT','FR','FL']), T: Object.freeze(['FT','TL','TR']),
+    R: Object.freeze(['FR','TR','LR']), L: Object.freeze(['FL','LR','TL'])
+  });
+  const moves = Object.freeze(['F',"F'",'T',"T'",'L',"L'",'R',"R'"]);
+  const rot = (a,d) => d === 0 ? a : d === 1 ? [a[2],a[0],a[1]] : [a[1],a[2],a[0]];
+  const offsets = Object.fromEntries(centres.map(c=>[c,cycles[c].map(e=>c+'.'+e)]));
+  const idx = Object.fromEntries(Object.entries(cycles).map(([c,list])=>[c,list.map(e=>edges.indexOf(e))]));
+  const coords = moves.map(m=>[idx[m[0]],6+centres.indexOf(m[0]),m.length===1 ? 1 : 2]);
+  const validID = n => Number.isInteger(n) && n>=0 && n<6;
+
+  function turn(input, move) {
+    const m=move.replace('′',"'");
+    if (!moves.includes(m)) throw new Error('Unknown move '+m);
+    const out={...input}, c=m[0];
+    for(const keys of (c==='F'?[cycles.F]:[cycles[c],offsets[c]])) {
+      keys.forEach((src,i)=>{out[keys[(i+m.length)%3]]=input[src]});
+    }
+    return out;
+  }
+  function matched(map) {
+    return new Set(edges.map(e=>map[e])).size===6 && edges.every(e=>validID(map[e]))
+      && centres.every(c=>cycles[c].every(e=>map[c+'.'+e]===map[e]));
+  }
+  // State = occupant's home slot at each edge followed by T, R, L clockwise offsets.
+  // Reverse BFS stores one shortest route to the goal. All moves have unit cost.
+  function step(state, moveIndex) {
+    const [[a,b,c],pos,d]=coords[moveIndex], z=state.split('');
+    [z[a],z[b],z[c]]=rot([z[a],z[b],z[c]],d);
+    if(pos>=6) z[pos]=String((+z[pos]+d)%3);
+    return z.join('');
+  }
+  let routes;
+  function prepare(){
+    if(routes) return;
+    const goal='012345000', queue=[goal];
+    routes=new Map([[goal,Object.freeze([])]]);
+    for(let i=0;i<queue.length;i++) {
+      const cur=queue[i];
+      for(let j=0;j<8;j++){
+        const next=step(cur,j);
+        if(routes.has(next)) continue;
+        routes.set(next,Object.freeze([moves[j^1],...routes.get(cur)]));
+        queue.push(next);
+      }
+    }
+    if(routes.size!==9720) throw Error('Unexpected state count');
+  }
+  // Try each possible correction to the three centres. All three rear matches and
+  // all six distinct homes must be present. The front ring imposes no colour match.
+  const centreCache=new Map();
+  function decode(map) {
+    const key=fields.slice(6).map(k=>map[k]).join('');
+    if(centreCache.has(key))return centreCache.get(key);
+    const [t,r,l]=centres.map(c=>[0,1,2].map(d=>rot(offsets[c].map(k=>map[k]),d)));
+    for(let i=0;i<3;i++) for(let j=0;j<3;j++) for(let k=0;k<3;k++){
+      if(t[i][1]!==l[k][2] || t[i][2]!==r[j][1] || l[k][1]!==r[j][2])continue;
+      const home=[t[i][0],r[j][0],l[k][0],t[i][2],t[i][1],l[k][1]];
+      if(new Set(home).size!==6)continue;
+      const data={home,twists:[i,j,k].map(a=>(3-a)%3).join('')};
+      centreCache.set(key,data);
+      return data;
+    }
+  }
+  const bad=(code,message,keys=[])=>({ok:false,code,message,keys});
+  function solve(map, main=0) {
+    if(!validID(main))return bad('MAIN','Select the shade of the fixed control panel.');
+    const missing=fields.filter(k=>!validID(map?.[k]));
+    if(missing.length)return bad('INPUT','Enter one of the six colours for every position.',missing);
+    const es=edges.map(e=>map[e]);
+    if(new Set(es).size!==6)
+      return bad('EDGES','Check the six large pieces. Each colour must appear once.',
+        edges.filter(e=>es.indexOf(map[e])!==es.lastIndexOf(map[e])));
+    const available=[2,2,2,2,2,2]; available[main]=1;
+    for(const k of fields.slice(6))available[map[k]]--;
+    if(available.some(n=>n<0))
+      return bad('STOCK','Check the small segments. Only one can match the panel and each other colour can appear at most twice.',
+        fields.slice(6).filter(k=>available[map[k]]<0));
+    const repeated=centres.filter(c=>new Set(offsets[c].map(k=>map[k])).size<3);
+    if(repeated.length)
+      return bad('REPEAT','Each centre needs three different colours. Check the highlighted segments.',repeated.flatMap(c=>offsets[c]));
+    const data=decode(map);
+    if(!data)return bad('CENTRES','Check the order of the small segments on each centre. If correct, refit the casings so each pair of centres shares one colour and all six colours are used.',fields.slice(6));
+    const {home,twists}=data, p=es.map(id=>home.indexOf(id));
+    let odd=0;
+    for(let i=0;i<6;i++)for(let j=0;j<i;j++)odd^=Number(p[j]>p[i]);
+    prepare();
+    if(odd){
+      // Recheck the physical colours first. Only suggest a removable casing swap.
+      let choice, best=Infinity;
+      for(let i=0;i<5;i++)for(let j=i+1;j<6;j++){
+        if(es[i]===main||es[j]===main)continue;
+        const copy=p.slice();[copy[i],copy[j]]=[copy[j],copy[i]];
+        const length=routes.get(copy.join('')+twists).length;
+        if(length<best){best=length;choice=[edges[i],edges[j]]}
+      }
+      return bad('PARITY','Check left and right on the back. If all entries are correct, this layout needs a casing swap.',choice);
+    }
+    const path=routes.get(p.join('')+twists);
+    if(!path) throw new Error('Valid state missing from route table');
+    return {ok:true,moves:path,home:Object.fromEntries(edges.map((e,i)=>[e,home[i]])),
+      spares:available.flatMap((n,i)=>Array(n).fill(i))};
+  }
+
+  // Display in photo order. Colours in the search engine retain the trial's IDs.
+  const palette = [1, 0, 3, 4, 5, 2];
+  const number = id => palette.indexOf(id) + 1;
+  const swatches = ['#d0d3d4', '#ffffff', '#060a0c', '#7c878e', '#5b6770', '#333f48'];
+  const ink = id => [0,1,3].includes(id) ? '#12221f' : '#fff';
+  const names = {
+    FT: 'front top', FL: 'front lower left', FR: 'front lower right',
+    TR: 'back upper left', TL: 'back upper right', LR: 'back bottom'
+  };
+  // Keep these in rear SCREEN order. The device's right centre is now on the left.
+  const groups = [
+    {label:'Front', keys:['FT','FL','FR']},
+    {label:'Edges', keys:['TR','TL','LR']},
+    {label:'Top', axis:'T', keys:['T.FT','T.TR','T.TL'], tilt:'upwards'},
+    {label:'Left', axis:'R', keys:['R.TR','R.FR','R.LR'], tilt:'down and left'},
+    {label:'Right', axis:'L', keys:['L.TL','L.LR','L.FL'], tilt:'down and right'}
+  ];
+  const groupFor = key => groups.findIndex(g => g.keys.includes(key));
+  const describe = key => {
+    const g = groups[groupFor(key)];
+    return names[key] || g.label + ' centre, ' + ['top','lower left','lower right'][g.keys.indexOf(key)];
+  };
+  const shapes = Object.fromEntries(Array.from($('template').content.querySelectorAll('path'), p => [p.id,p.getAttribute('d')]));
+  const map = $('.ss-map'), photo = $('.ss-photo'), dialog = $('.ss-modal');
+  const steps = Array.from($('.ss-steps').children);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const source = file => root.dataset.art + file + '.webp';
+  const frame = i => source('omgo-sphere-all-white-frame-' + i);
+  const button = (action,label,style='secondary',inactive=false) =>
+    `<button type="button" class="ss-${style}" data-action="${action}" ${inactive?'disabled':''}>${label}</button>`;
+  const primary = (action,label,inactive) => button(action,label,'primary',inactive);
+  let input = {}, selected, answer, group = 0, mode = 'entry', index = 0, reversing = false;
+  let ready = false, spinning = false, back = false;
+  const history = [], images = [];
+  const complete = keys => keys.every(k => validID(input[k]));
+  const filled = () => fields.filter(k => validID(input[k])).length;
+  const flagged = key => answer?.ok === false && answer.keys.includes(key);
+  const invalidGroup = i => groups[i].keys.some(flagged);
+  const locked = () => mode === 'turn' || mode === 'done';
+  const current = (el,yes) => yes ? el.setAttribute('aria-current','step') : el.removeAttribute('aria-current');
+
+  // Frame 0 and frame 8 share the fitted square viewBox. Only the outline is
+  // highlighted on the photograph. Colour fills go on the enlarged shapes.
+  function sphere(size, x, y, content = "") {
+    photo.style.width = size / 4 + '%';
+    photo.style.left = x / 4 + '%';
+    photo.style.top = y / 3.2 + '%';
+    return `<svg x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}"
+      viewBox="-87 -89 727 727" overflow="visible">${content}</svg>`;
+  }
+  function outline(id, options='', emphasis=false, error=false) {
+    const colour = error ? '#a13f21' : '#14655a';
+    return `<g ${options}><path class="ss-line" d="${shapes[id]}" fill-rule="evenodd"
+      fill="${colour}" fill-opacity="${emphasis ? .18 : .055}" stroke="${colour}" stroke-width="${emphasis?2.2:1.45}"/></g>`;
+  }
+  function arrow(d, guide=false) {
+    const id = guide ? 'ss-leader' : 'ss-flow';
+    return `<path d="${d}" fill="none" stroke="${guide?'#53796d':'#07594e'}" stroke-width="${guide?1.8:7}"
+      stroke-linecap="round" marker-end="url(#${id})" ${guide?'':'class="ss-trace" pathLength="1" stroke-dasharray="1 1"'} pointer-events="none"/>`;
+  }
+  function target(key, shape, transform, x, y, angle=0) {
+    const id = input[key], set = validID(id), active = mode === 'entry';
+    const desc = describe(key) + (set ? ', colour ' + number(id) : ', empty');
+    const attrs = active ? `role="button" tabindex="0" data-slot="${key}"` : 'role="img"';
+    return `<g ${attrs} aria-label="${desc}">
+      ${shape==='ES'?'<circle cx="'+x+'" cy="'+y+'" r="28" fill="transparent"/>':''}
+      <path d="${shapes[shape]}" transform="${transform}" fill="${set?swatches[id]:'#fff'}"
+        class="ss-line ss-shape ${set?'':'ss-empty'} ${flagged(key)?'ss-error':''}"/>
+      <text x="${x}" y="${y}" dy=".34em" transform="rotate(${angle} ${x} ${y})" text-anchor="middle"
+        font-size="${set?20:26}" font-weight="${set?600:400}" fill="${set?ink(id):'#14655a'}">${set?number(id):'+'}</text>
+    </g>`;
+  }
+  function edgeDiagram(rear) {
+    const positions = rear ? [
+      [63,79,60,'M90 96 L111 108'],[337,79,-60,'M310 96 L289 108'],[200,291,0,'M200 266 L200 250']
+    ] : [
+      [200,29,0,'M200 54 L200 70'],[63,241,-60,'M90 224 L111 212'],[337,241,60,'M310 224 L289 212']
+    ];
+    const keys = groups[+rear].keys;
+    const areas = keys.map(k => outline('ES_'+k,mode==='entry' ? `data-slot="${k}" aria-hidden="true"` : '',false,flagged(k)));
+    return sphere(296,200,160,areas.join('')) + positions.map(([x,y,a,line],i) =>
+      arrow(line,true) + target(keys[i],'ES',`translate(${x} ${y}) rotate(${a}) scale(.44) translate(-108.6 -43.83)`,x,y)
+    ).join('');
+  }
+  function centreDiagram() {
+    const g = groups[group];
+    const regions = groups.slice(2).map(({axis},i) => axis===g.axis ?
+      outline('CS_'+axis,'',true,invalidGroup(group)) :
+      `<path data-area="${i+2}" d="${shapes['CS_'+axis]}" fill="transparent" stroke="#99a59c" class="ss-line"/>`);
+    const coords = [[304,109],[251,163],[338,185]];
+    const shape = g.keys.map((key,i) => target(key,'CS_'+(i+1),'translate(214 61) scale(.32)',...coords[i])).join('');
+    return sphere(252,97,150,regions.join('')) + arrow('M183 150 H207',true) + shape +
+      `<g font-size="16" fill="#42544c" text-anchor="middle"><text x="97" y="272">Back view</text>
+       <text x="301" y="272">${g.label} centre</text></g>`;
+  }
+
+  // Each arrow shows how the nearest piece starts moving in the fixed front view.
+  // Clockwise is defined looking at the relevant axis from outside the sphere.
+  const cues = {
+    F: ['Front ring','Turn the ring clockwise','Turn the ring anticlockwise',
+      'M106 106 A108 108 0 0 1 294 106','M294 106 A108 108 0 0 0 106 106'],
+    T: ['Top section','Move the top piece left','Move the top piece right',
+      'M266 65 Q200 24 134 65','M134 65 Q200 24 266 65'],
+    L: ['Lower left section','Move the left piece down and right','Move the left piece up and left',
+      'M83 149 Q85 213 148 258','M148 258 Q85 213 83 149'],
+    R: ['Lower right section','Move the right piece up and right','Move the right piece down and left',
+      'M252 258 Q315 213 317 149','M317 149 Q315 213 252 258']
+  };
+  function turnDiagram() {
+    const m = answer.moves[index - Number(reversing)], axis = m[0];
+    const reverse = (m.length === 2) !== reversing, cue = cues[axis];
+    const label = reversing ? 'Undo turn ' + index : `Turn ${index+1} of ${answer.moves.length}`;
+    copy(label + ' · ' + cue[0], cue[reverse?2:1],
+      'Follow the arrow for one click (120°). ' + (axis==='F' ?
+        'Keep the button and charging port still.' : 'Keep the front ring still and the charging port at the bottom.'));
+    return sphere(372,200,160,outline(axis==='F'?'ROTATION_F':'ES_F'+axis,'',true)) + arrow(cue[reverse?4:3]);
+  }
+  function copy(kicker,title,description) {
+    $('.ss-kicker').textContent = kicker;
+    $('.ss-copy h3').textContent = title;
+    $('.ss-hint').textContent = description;
+  }
+  function diagram() {
+    const defs = `<defs>
+      <marker id="ss-leader" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#53796d"/></marker>
+      <marker id="ss-flow" viewBox="0 0 10 10" markerWidth="3.4" markerHeight="3.4" refX="8" refY="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#07594e"/></marker>
+      </defs>`;
+    let content;
+    if (mode==='turn') content = turnDiagram();
+    else if (mode==='done') content = sphere(362,200,160,'');
+    else if (group>1) content = centreDiagram();
+    else content = edgeDiagram(group===1);
+    map.innerHTML = defs + content;
+    map.setAttribute('aria-label', $('.ss-copy h3').textContent);
+  }
+
+  function updateSteps() {
+    const frontReady = complete(groups[0].keys);
+    steps[0].disabled = locked();
+    steps[1].disabled = locked() || !frontReady;
+    steps[2].disabled = mode !== 'review';
+    steps.forEach((step,i) => {
+      const done = i===0 ? frontReady : i===1 ? !!answer?.ok : mode==='done';
+      step.querySelector('b').textContent = done ? '✓' : i+1;
+      current(step, i===(locked()?2:group===0?0:1));
+      const error = i===0 ? invalidGroup(0) : i===1 && groups.some((g,j)=>j>0 && invalidGroup(j));
+      step.classList.toggle('ss-invalid', error);
+      step.classList.toggle('ss-complete', done && !error);
+    });
+    $('.ss-areas').hidden = group===0;
+    $('.ss-areas').innerHTML = groups.slice(1).map((g,i) => {
+      const badGroup = invalidGroup(i+1);
+      return `<button type="button" data-area="${i+1}" class="${badGroup?'ss-invalid':''}"
+        ${i+1===group?'aria-current="step"':''}>${g.label}${badGroup?' !':complete(g.keys)?' ✓':''}</button>`;
+    }).join('');
+  }
+  function feedback(text='', error=false) {
+    const node = $('.ss-feedback');
+    node.hidden = !text;
+    node.classList.toggle('ss-invalid',error);
+    if (node.textContent!==text) node.textContent = text;
+  }
+  let pending;
+  function updatePicker() {
+    root.querySelectorAll('[data-colour]').forEach(el => el.setAttribute('aria-pressed',String(+el.dataset.colour===selected)));
+    $('.ss-choice').textContent = validID(selected) ? 'Colour ' + number(selected) + ' selected' : 'Choose a colour';
+    $('.ss-tip').textContent = pending ? 'Choose a colour for the highlighted piece.' :
+      'Select a colour, then tap a + to fill it. Choose another colour to correct a piece.';
+  }
+  const turnCount = n => n + (n===1?' turn':' turns');
+  function entryControls() {
+    const g = groups[group];
+    const done = complete(g.keys);
+    const caption = group===0 ? 'Front pieces' : group===1 ? 'Back pieces' : 'Centre segments';
+    const count = g.keys.filter(k=>validID(input[k])).length;
+    copy(caption + ' · ' + count + ' of 3',group===0 ? 'Face the control panel' :
+      group===1 ? 'Find the three back pieces' : 'Match the ' + g.label.toLowerCase() + ' centre',
+      group===0 ? 'Match the control panel’s orientation to the photo, with the USB-C port at 6 o’clock. Enter the colours of the three outlined pieces.' :
+      group===1 ? 'Turn the whole sphere sideways until the panel faces away. Keep the top up.' :
+      'Match all three segments in the enlarged shape. Tilt the sphere to see the segment pointing ' + g.tilt + ', then return to the back view.');
+    updatePicker();
+    let next;
+    if (answer?.ok) {
+      const n = answer.moves.length;
+      feedback(n ? 'All 15 colours checked. Shortest solution in '+turnCount(n)+'.' : 'All 15 colours checked. Your sphere is already solved.');
+      next = primary('review',group===0?'Check front':'Return to front');
+    } else if (answer) {
+      const [a,b] = answer.keys;
+      let note = answer.message;
+      if (answer.code==='PARITY') note += ' Swap the removable casings at the '+names[a]+' and '+names[b]+', then update both colours.';
+      feedback(note,true);
+      const other = answer.keys.map(groupFor).find(i=>i!==group);
+      next = other===undefined ? primary('compare','Compare colours') :
+        primary('check','Check '+(other===0?'front':other===1?'back edges':groups[other].label.toLowerCase()+' centre'));
+    } else {
+      feedback();
+      const dest = groups.findIndex((x,i) => i!==group && !complete(x.keys));
+      next = primary('continue',group===0 ? 'Go to back →' :
+        dest<0 ? 'Check colours' : dest===1 ? 'Back edges →' : groups[dest].label+' centre →', !done);
+    }
+    return button('undo','Undo','secondary',!history.length) + next;
+  }
+  function controls() {
+    $('.ss-picker').hidden = mode!=='entry';
+    if (mode==='entry') return entryControls();
+    feedback();
+    if (mode==='review') {
+      copy('15 of 15 checked','Check the front colours','Face the panel towards you with the charging port at the bottom. Check these three colours before you begin.');
+      return button('front','Edit colours') + primary('solve',answer.moves.length ? 'Start · '+turnCount(answer.moves.length) : 'See result');
+    }
+    if (mode==='done') {
+      copy('Complete',answer.moves.length ? 'Check your matches' : 'Already solved',
+        'Each small segment should match the large piece beside it. The front ring and the direction of the logos don’t count.');
+      return (index ? button('undoTurn','Undo last turn') : '') + primary('reset','Start again');
+    }
+    if (reversing) return button('cancelTurn','Cancel') + primary('confirmUndo','Turn undone');
+    return (index ? button('undoTurn','Undo turn') : '') + primary('next','I’ve done it  ✓');
+  }
+  function render(focusTitle=false) {
+    const prev = document.activeElement;
+    const key = prev?.dataset.slot, area = prev?.dataset.area, action = prev?.dataset.action;
+    updateSteps();
+    $('.ss-buttons').innerHTML = controls();
+    diagram();
+    if (pending) map.querySelector(`[role="button"][data-slot="${pending}"]`)?.classList.add('ss-over');
+    if (focusTitle && dropdown.open) {
+      $('.ss-copy h3').focus({preventScroll:true});
+      if (dropdown.open && root.getBoundingClientRect().top < -12) dropdown.scrollIntoView({block:'start',behavior:'instant'});
+    } else if (prev && !prev.isConnected) {
+      const sel = key ? `[role="button"][data-slot="${key}"]` : area ? `button[data-area="${area}"]` :
+        action ? `button[data-action="${action}"]` : null;
+      if (sel) $(sel)?.focus({preventScroll:true});
+    }
+  }
+  // Rotate the whole device between views. Never animate an individual twist here.
+  async function show(dest, state='entry') {
+    pending = undefined;
+    group = dest;
+    mode = state;
+    const toBack = dest>0;
+    if (back!==toBack) {
+      spinning = true;
+      root.setAttribute('aria-busy','true');
+      map.innerHTML = '';
+      sphere(296,200,160);
+      if (!motion.matches && images.length===9 && images.every(img=>img.naturalWidth)) {
+        for (let n=1; n<8 && dropdown.open && !motion.matches; n++) {
+          photo.src = frame(toBack?n:8-n);
+          await new Promise(resolve=>setTimeout(resolve,82));
+        }
+      }
+      back = toBack;
+      photo.src = frame(back?8:0);
+      try { await photo.decode(); } catch { /* The expanded inputs remain usable without a photo. */ }
+      root.removeAttribute('aria-busy');
+      spinning = false;
+    }
+    render(true);
+  }
+  function validate() {
+    answer = filled()===15 ? solve(input) : undefined;
+    if (answer?.ok && !matched(answer.moves.reduce(turn,input))) throw Error('Inconsistent sphere solution');
+  }
+  function paint(key, id=selected) {
+    if (mode!=='entry' || spinning || !groups[group].keys.includes(key)) return;
+    if (!validID(id)) {
+      pending = pending===key ? undefined : key;
+      render();
+      $('.ss-reader').textContent = pending ? 'Choose a colour for '+describe(key) : 'Selection cancelled';
+      return;
+    }
+    pending = undefined;
+    if (input[key]!==id) {
+      history.push({key,old:input[key]});
+      input[key] = id;
+      validate();
+    }
+    render();
+    $('.ss-reader').textContent = describe(key)+', colour '+number(id)+'. '+filled()+' of 15 entered.';
+  }
+  function modal(reset) {
+    $('#ss-dialog-heading').textContent = reset ? 'Reset the solver?' : 'Compare colours';
+    $('.ss-dialog-body').innerHTML = reset ?
+      'This clears your entries and turn progress. It won’t undo any turns on your sphere.' :
+      `Compare the pieces side by side in even light. Colour 2 matches the control panel.
+       <div class="ss-comparison"><img alt="All six casings from lightest to darkest" src="${source('ES-combined')}"></div>
+       <div class="ss-numbers">${palette.map(id=>'<b>'+number(id)+'</b>').join('')}</div>`;
+    $('.ss-dialog-actions').innerHTML = reset ? button('close','Cancel')+primary('confirmReset','Reset') : primary('close','Close');
+    dialog.showModal();
+  }
+  function dispatch(action) {
+    switch(action) {
+      case 'compare': return modal(false);
+      case 'close': return dialog.close();
+      case 'reset': return modal(true);
+      case 'confirmReset':
+        dialog.close();
+        $('.ss-reader').textContent = '';
+        input = {};
+        answer = selected = pending = undefined;
+        history.length = index = 0;
+        reversing = false;
+        return show(0);
+      case 'front': if (!locked()) return show(0); return;
+      case 'back': if (!locked() && complete(groups[0].keys)) return show(1); return;
+      case 'continue': return show(group===0 ? 1 : groups.findIndex(g=>!complete(g.keys)));
+      case 'check': return show(answer.keys.map(groupFor).find(i=>i!==group));
+      case 'undo': {
+        const prev = history.pop();
+        if (!prev) return;
+        if (validID(prev.old)) input[prev.key] = prev.old;
+        else delete input[prev.key];
+        validate();
+        const destination = groupFor(prev.key);
+        if (group!==destination) return show(destination);
+        pending = undefined;
+        return render();
+      }
+      case 'review': return show(0,'review');
+      case 'solve':
+        if (mode!=='review' || !answer?.ok) return;
+        index = 0;
+        mode = answer.moves.length ? 'turn' : 'done';
+        break;
+      case 'next':
+        if (++index===answer.moves.length) mode='done';
+        break;
+      case 'undoTurn':
+        reversing = true;
+        mode='turn';
+        break;
+      case 'cancelTurn':
+        reversing = false;
+        mode = index===answer.moves.length ? 'done' : 'turn';
+        break;
+      case 'confirmUndo':
+        reversing = false;
+        index--;
+        break;
+      default: return;
+    }
+    render(true);
+  }
+  root.addEventListener('click',event=>{
+    if (spinning) return;
+    const hit = event.target.closest('[data-action],[data-colour],[data-area],[data-slot]');
+    if (!hit || hit.disabled) return;
+    const {action,colour,area,slot} = hit.dataset;
+    if (action) return dispatch(action);
+    if (mode!=='entry') return;
+    if (slot) return paint(slot);
+    if (area) return show(+area);
+    if (colour) {
+      selected = +colour;
+      if (pending) paint(pending);
+      else updatePicker();
+    }
+  });
+  map.addEventListener('keydown',event=>{
+    if (event.target.dataset.slot && (event.key==='Enter' || event.key===' ')) {
+      event.preventDefault();
+      paint(event.target.dataset.slot);
+    }
+  });
+  let dragged;
+  $('.ss-colours').addEventListener('dragstart',event=>{
+    const el=event.target.closest('[data-colour]');
+    if (!el || spinning) return;
+    dragged = +el.dataset.colour;
+    event.dataTransfer.effectAllowed='copy';
+    event.dataTransfer.setData('text/plain','Colour '+number(dragged));
+  });
+  function endDrag() {
+    dragged = undefined;
+    map.querySelectorAll('.ss-over').forEach(el=>el.classList.remove('ss-over'));
+  }
+  root.addEventListener('dragend',endDrag);
+  map.addEventListener('dragover',event=>{
+    const el = event.target.closest('[data-slot]');
+    if (!el || !validID(dragged)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect='copy';
+    el.classList.add('ss-over');
+  });
+  map.addEventListener('dragleave',event=>event.target.closest('[data-slot]')?.classList.remove('ss-over'));
+  map.addEventListener('drop',event=>{
+    const el = event.target.closest('[data-slot]');
+    if (!el || !validID(dragged)) return;
+    event.preventDefault();
+    selected = dragged;
+    endDrag();
+    paint(el.dataset.slot);
+  });
+
+  // Load the photographic sequence only if the visitor opens this dropdown.
+  function start() {
+    if (!dropdown.open || ready) return;
+    ready = true;
+    photo.addEventListener('error', () => { $('.ss-stage').classList.add('ss-unavailable'); });
+    photo.addEventListener('load', () => { $('.ss-stage').classList.remove('ss-unavailable'); });
+    photo.src = frame(0);
+    $('.ss-colours').innerHTML = palette.map(id=>
+      `<button type="button" draggable="true" data-colour="${id}" aria-label="Colour ${number(id)}"
+        style="--swatch:${swatches[id]};--number:${ink(id)}">
+        <img alt="" draggable="false" src="${source('ES-'+number(id))}" width="1024" height="1024">
+        <b>${number(id)}</b>
+      </button>`).join('');
+    if (!motion.matches) for (let i=0;i<=8;i++) {
+      const img = new Image();
+      img.src = frame(i);
+      images.push(img);
+    }
+    render();
+  }
+  dropdown.addEventListener('toggle',start);
+  start();
+  dropdown.addEventListener('toggle', () => {
+    if (!dropdown.open) document.documentElement.classList.remove('ss-in-view');
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{
+      document.documentElement.classList.toggle('ss-in-view',entry.isIntersecting && dropdown.open);
+    },{rootMargin:'0px 0px -48px 0px'}).observe(root);
+  }
+})();
