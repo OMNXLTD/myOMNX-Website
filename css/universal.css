@@ -5882,6 +5882,15 @@ html.omnx-modal-lock body{
 .sphere-solver .ss-map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sphere-solver .ss-map text { pointer-events: none; font-family: var(--font-heading); user-select: none; }
 .sphere-solver .ss-map [data-slot], .sphere-solver .ss-map [data-area] { cursor: pointer; outline: none; touch-action: manipulation; }
+.sphere-solver .ss-junction {
+  pointer-events: none;
+  user-select: none;
+  color: #963e08;
+}
+.sphere-solver .ss-junction text { fill: currentColor; font-size: 17px; font-weight: 600; }
+.sphere-solver .ss-junction line { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.sphere-solver .ss-junction circle { fill: #ff801f; stroke: white; stroke-width: 2.5; }
+.sphere-solver .ss-junction .ss-rim { fill: white; stroke: currentColor; stroke-width: 1.2; }
 .sphere-solver .ss-line { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .sphere-solver .ss-shape { stroke-width: 1.45; stroke: #476b61; }
 .sphere-solver .ss-empty { stroke-dasharray: 4 3; fill: white; }
@@ -5917,6 +5926,7 @@ html.omnx-modal-lock body{
   background: var(--ss-faint);
 }
 .sphere-solver .ss-colours img {
+  filter: brightness(1.22);
   width: 100%;
   height: clamp(2.7rem,8cqi,4.25rem);
   object-fit: cover;

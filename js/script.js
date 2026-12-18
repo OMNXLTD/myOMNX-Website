@@ -2200,9 +2200,14 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   const groups = [
     {label:'Front', keys:['FT','FL','FR']},
     {label:'Edges', keys:['TR','TL','LR']},
-    {label:'Top', axis:'T', keys:['T.FT','T.TR','T.TL'], tilt:'upwards'},
-    {label:'Left', axis:'R', keys:['R.TR','R.FR','R.LR'], tilt:'down and left'},
-    {label:'Right', axis:'L', keys:['L.TL','L.LR','L.FL'], tilt:'down and right'}
+    // The reference point joins the two segments facing the back. Its position
+    // on the enlarged centre is the shared outer tip of those two SVG paths.
+    {label:'Top', axis:'T', keys:['T.FT','T.TR','T.TL'],
+      corner:[285,231,'bottom'], inspect:'Tip the top of the sphere towards you.'},
+    {label:'Left', axis:'R', keys:['R.TR','R.FR','R.LR'],
+      corner:[387,104,'top right'], inspect:'Bring the left side towards you, keeping the top up.'},
+    {label:'Right', axis:'L', keys:['L.TL','L.LR','L.FL'],
+      corner:[229,82,'top left'], inspect:'Bring the right side towards you, keeping the top up.'}
   ];
   const groupFor = key => groups.findIndex(g => g.keys.includes(key));
   const describe = key => {
@@ -2259,6 +2264,22 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
         font-size="${set?20:26}" font-weight="${set?600:400}" fill="${set?ink(id):'#14655a'}">${set?number(id):'+'}</text>
     </g>`;
   }
+  // The dark meeting point in the 2048 px rear photo is just off centre.
+  // Use the same square as sphere() so the dot tracks both photo sizes.
+  function rearJunction(size, x, y, corner) {
+    const cx = x + size * (1032 / 2048 - .5);
+    const cy = y + size * (996 / 2048 - .5);
+    const labelX = corner ? 160 : 200;
+    const dot = (dx,dy) => `<g transform="translate(${dx} ${dy})">
+      <circle class="ss-rim" r="10"/><circle r="8.7"/></g>`;
+    const desc = corner ? 'Reference point at the ' + corner[2] + ' corner of the enlarged centre.' :
+      'Reference point where the top, left and right centres meet.';
+    return `<g class="ss-junction" role="img" aria-label="${desc}">
+      <text x="${labelX}" y="31" text-anchor="middle">Reference point</text>
+      <line x1="${labelX}" y1="40" x2="${cx}" y2="${cy}"/>
+      ${dot(cx,cy)}${corner ? dot(corner[0],corner[1]) : ''}
+    </g>`;
+  }
   function edgeDiagram(rear) {
     const positions = rear ? [
       [63,79,60,'M90 96 L111 108'],[337,79,-60,'M310 96 L289 108'],[200,291,0,'M200 266 L200 250']
@@ -2269,7 +2290,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     const areas = keys.map(k => outline('ES_'+k,mode==='entry' ? `data-slot="${k}" aria-hidden="true"` : '',false,flagged(k)));
     return sphere(296,200,160,areas.join('')) + positions.map(([x,y,a,line],i) =>
       arrow(line,true) + target(keys[i],'ES',`translate(${x} ${y}) rotate(${a}) scale(.44) translate(-108.6 -43.83)`,x,y)
-    ).join('');
+    ).join('') + (rear ? rearJunction(296,200,160) : '');
   }
   function centreDiagram() {
     const g = groups[group];
@@ -2279,6 +2300,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     const coords = [[304,109],[251,163],[338,185]];
     const shape = g.keys.map((key,i) => target(key,'CS_'+(i+1),'translate(214 61) scale(.32)',...coords[i])).join('');
     return sphere(252,97,150,regions.join('')) + arrow('M183 150 H207',true) + shape +
+      rearJunction(252,97,150,g.corner) +
       `<g font-size="16" fill="#42544c" text-anchor="middle"><text x="97" y="272">Back view</text>
        <text x="301" y="272">${g.label} centre</text></g>`;
   }
@@ -2289,11 +2311,11 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     F: ['Front ring','Turn the ring clockwise','Turn the ring anticlockwise',
       'M106 106 A108 108 0 0 1 294 106','M294 106 A108 108 0 0 0 106 106'],
     T: ['Top section','Move the top piece left','Move the top piece right',
-      'M266 65 Q200 24 134 65','M134 65 Q200 24 266 65'],
+      'M252 52 L148 52','M148 52 L252 52'],
     L: ['Lower left section','Move the left piece down and right','Move the left piece up and left',
-      'M83 149 Q85 213 148 258','M148 258 Q85 213 83 149'],
+      'M86 166 L138 256','M138 256 L86 166'],
     R: ['Lower right section','Move the right piece up and right','Move the right piece down and left',
-      'M252 258 Q315 213 317 149','M317 149 Q315 213 252 258']
+      'M262 256 L314 166','M314 166 L262 256']
   };
   function turnDiagram() {
     const m = answer.moves[index - Number(reversing)], axis = m[0];
@@ -2367,8 +2389,8 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     copy(caption + ' · ' + count + ' of 3',group===0 ? 'Face the control panel' :
       group===1 ? 'Find the three back pieces' : 'Match the ' + g.label.toLowerCase() + ' centre',
       group===0 ? 'Match the control panel’s orientation to the photo, with the USB-C port at 6 o’clock. Enter the colours of the three outlined pieces.' :
-      group===1 ? 'Turn the whole sphere sideways until the panel faces away. Keep the top up.' :
-      'Match all three segments in the enlarged shape. Tilt the sphere to see the segment pointing ' + g.tilt + ', then return to the back view.');
+      group===1 ? 'Turn the whole sphere sideways until the panel faces away. Keep the top up. The orange dot marks where the three centres meet.' :
+      g.inspect + ' Both orange dots mark the same corner. Enter the three colours, then return to the back view.');
     updatePicker();
     let next;
     if (answer?.ok) {
