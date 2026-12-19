@@ -5764,7 +5764,7 @@ html.omnx-modal-lock body{
 }
 
 
-/* OMGO-sphere solver • scoped to the manual's final dropdown */
+/* Solve the Sphere • shared tutorial and solver controls */
 .sphere-solver {
   --ss-accent: #14655a;
   --ss-faint: #e4f1eb;
@@ -5809,7 +5809,7 @@ html.omnx-modal-lock body{
   color: var(--ss-accent);
   text-underline-offset: .18em;
 }
-.sphere-solver .ss-link:hover { text-decoration: underline; }
+.sphere-solver .ss-link:enabled:hover { text-decoration: underline; }
 .sphere-solver .ss-head, .sphere-solver .ss-row, .sphere-solver .ss-buttons, .sphere-solver .ss-dialog-actions {
   display: flex;
   align-items: center;
@@ -5949,6 +5949,75 @@ html.omnx-modal-lock body{
 .sphere-solver .ss-primary:disabled { background: #e8ebe4; color: #61685d; }
 .sphere-solver .ss-secondary { border-color: var(--manual-line); }
 .sphere-solver .ss-secondary:disabled { opacity: .7; }
+.sphere-solver .ss-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--manual-line);
+  margin: .35rem 0 1rem;
+}
+.sphere-solver .ss-tabs button {
+  min-height: 3rem;
+  color: var(--manual-muted);
+  font-size: 1rem;
+  border-radius: 0;
+  border-bottom-width: 3px;
+  transition: all 0.35s ease-in-out;
+}
+.sphere-solver .ss-tabs [aria-selected="true"] {
+  color: var(--ss-accent);
+  font-weight: 600;
+  border-bottom-color: currentColor;
+}
+.sphere-solver .ss-question { margin-top: .95rem; }
+.sphere-solver .ss-question .ss-row { flex-wrap: wrap; margin-top: .55rem; }
+.sphere-solver .ss-question [role="group"] { display: flex; gap: .4rem; }
+.sphere-solver .ss-question button {
+  min-height: 2.4rem;
+  padding: .45rem .75rem;
+  border-color: var(--manual-line);
+  font-size: .86rem;
+}
+.sphere-solver .ss-question [aria-pressed="true"] {
+  color: var(--ss-accent);
+  border-color: currentColor;
+  background: var(--ss-faint);
+  font-weight: 600;
+}
+.sphere-solver [data-lesson] ol { padding-left: 1.35rem; }
+.sphere-solver [data-lesson] li::marker { color: var(--ss-accent); font-weight: 600; }
+.sphere-solver [data-lesson] li + li { margin-top: .55rem; }
+.sphere-solver [data-lesson] .ss-feedback strong { display: block; margin-bottom: .15rem; }
+@container solver (width > 38rem) {
+  .sphere-solver [data-lesson] { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+}
+.sphere-solver [data-lesson] .omgo-manual__video { margin: 0; align-self: center; }
+.sphere-solver [data-lesson] .ss-buttons { align-self: center; }
+.sphere-solver .ss-check { display: grid; gap: .55rem; }
+.sphere-solver [data-lesson] .ss-copy {
+  display: flex;
+  align-items: center;
+  gap: clamp(.65rem, 1.8cqi, 1rem);
+}
+.sphere-solver [data-lesson] .ss-hint { margin: 0; }
+.sphere-solver .ss-illustration {
+  position: relative;
+  flex: none;
+  width: clamp(4.5rem, 10cqi, 5.5rem);
+  aspect-ratio: 1;
+}
+.sphere-solver .ss-illustration :is(img, svg) {
+  position: absolute;
+  width: 140%;
+  max-width: none;
+  height: 140%;
+  inset: -20%;
+  pointer-events: none;
+}
+.sphere-solver .ss-example { fill: #14655a; fill-opacity: .78; stroke: #07594e; stroke-width: 7; }
+.sphere-solver .ss-aligned { fill: #738298; fill-opacity: .72; stroke: #526076; stroke-width: 6; }
+.sphere-solver .ss-space { fill: white; fill-opacity: .75; stroke: #07594e; stroke-width: 13; stroke-dasharray: 1 27; stroke-linecap: round; }
+.sphere-solver .ss-transfer { fill: #07594e; stroke: white; stroke-width: 9; stroke-linejoin: round; }
+.sphere-solver .ss-steps[hidden] ~ [data-lesson] .ss-buttons { display: none; }
 .sphere-solver .ss-modal {
   width: min(94vw, 28rem);
   padding: 1.3rem;
@@ -5964,11 +6033,15 @@ html.omnx-modal-lock body{
 .sphere-solver .ss-numbers { display: flex; justify-content: space-around; margin: .35rem 10% .35rem 5%; font-family: var(--font-heading); }
 .sphere-solver .ss-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (hover:hover) {
+  .sphere-solver .ss-tabs button:hover, .sphere-solver .ss-question button:hover { background: var(--ss-faint); }
   .sphere-solver .ss-primary:enabled:hover { background: var(--ss-accent); }
   .sphere-solver .ss-secondary:enabled:hover, .sphere-solver .ss-colours button:hover { border-color: var(--ss-accent); }
   .sphere-solver .ss-map [data-slot]:hover .ss-line { stroke: var(--ss-accent); stroke-width: 2.5; }
 }
 @container solver (max-width: 38rem) {
+  .sphere-solver .ss-illustration { width: clamp(3.5rem, 18cqi, 4rem); }
+  .sphere-solver .ss-question [role="group"] { width: 100%; }
+  .sphere-solver .ss-question button { flex: 1; padding-inline: .2rem; }
   .sphere-solver .ss-body { grid-template-columns: minmax(0,1fr); gap: .6rem; margin-top: .6rem; }
   .sphere-solver .ss-panel { display: contents; }
   .sphere-solver .ss-copy { grid-row: 1; }
@@ -5986,7 +6059,24 @@ html.omnx-modal-lock body{
   .sphere-solver .ss-colours { gap: 3px; }
   .sphere-solver .ss-buttons button { padding-inline: .6rem; font-size: .84rem; }
 }
+.sphere-solver .ss-arrowhead { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .sphere-solver .ss-trace { animation: ss-trace .85s ease-out both; }
-  @keyframes ss-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @supports (offset-path: path("M0 0 L1 1")) {
+    .sphere-solver .ss-trace, .sphere-solver .ss-arrowhead {
+      animation: ss-trace .85s ease-in-out both;
+    }
+    .sphere-solver .ss-trace { marker-end: none; stroke-dasharray: 1 1; }
+    .sphere-solver .ss-arrowhead {
+      display: inline;
+      offset-anchor: 0 0;
+      offset-rotate: auto;
+      animation-name: ss-follow;
+    }
+    @keyframes ss-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes ss-follow {
+      from { offset-distance: 0%; transform: scale(0); }
+      32% { transform: scale(1); }
+      to { offset-distance: 100%; transform: scale(1); }
+    }
+  }
 }

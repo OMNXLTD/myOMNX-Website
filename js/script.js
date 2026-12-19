@@ -1763,6 +1763,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   });
 })();
 
+
 // ============== OMNX FORMS BINDER (BACKEND) ==============
 (() => {
   if (window.__OMNX_FORMS_V1) return;
@@ -2008,6 +2009,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   document.addEventListener("partials:loaded", bindAll);
 })();
 
+
 // ================= OMGO TESTER MANUAL =================
 (() => {
   const manual = document.querySelector("[data-omgo-manual]");
@@ -2016,8 +2018,8 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   function syncActionMedia(action) {
     action.querySelectorAll("[data-omgo-video]").forEach((slot) => {
       const existingPlayer = slot.querySelector("iframe");
-      if (!action.open) {
-        // Removing the player stops playback when its instruction is closed.
+      if (!action.open || slot.closest("[hidden]")) {
+        // Stop playback on close, lesson changes and tab switches.
         existingPlayer?.remove();
         return;
       }
@@ -2047,10 +2049,81 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     if (!action.open) action.querySelectorAll("video, audio").forEach((media) => media.pause());
   }
 
+  function initSphereTutorial(tutorial) {
+    const action = tutorial.closest("details");
+    const tablist = action.querySelector(".ss-tabs");
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    tablist.hidden = false;
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        for (const other of tabs) {
+          const active = other === tab;
+          other.setAttribute("aria-selected", String(active));
+          other.tabIndex = active ? 0 : -1;
+          document.getElementById(other.getAttribute("aria-controls")).hidden = !active;
+        }
+        syncActionMedia(action);
+      });
+      tab.addEventListener("keydown", event => {
+        const next = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          Home: 0, End: tabs.length - 1
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+      });
+    });
+
+    const steps = tutorial.querySelector(".ss-steps");
+    const question = tutorial.querySelector(".ss-question");
+    const lessons = tutorial.querySelectorAll("[data-lesson]");
+    const cases = question.querySelectorAll("[data-case]");
+    steps.hidden = false;
+    question.querySelector('[role="group"]').hidden = false;
+    let currentCase = "back";
+
+    function showLesson(name) {
+      const step = name === "centres" ? 1 : name === "finish" ? 3 : 2;
+      if (step === 2) currentCase = name;
+      question.hidden = step !== 2;
+      for (const button of steps.children) {
+        if (Number(button.dataset.step) === step) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      }
+      cases.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.case === name)));
+      lessons.forEach(lesson => { lesson.hidden = lesson.dataset.lesson !== name; });
+      syncActionMedia(action);
+    }
+
+    tutorial.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const {step, go, case: pieceLocation} = button.dataset;
+      const name = go || pieceLocation || {1:"centres", 2:currentCase, 3:"finish"}[step];
+      if (!name) return;
+      const enteringBack = question.hidden && (name === "back" || name === "front");
+      showLesson(name);
+      if (button.closest(".ss-buttons")) {
+        const intro = enteringBack ? question.querySelector("p") : tutorial.querySelector("[data-lesson]:not([hidden]) h3");
+        intro.focus({preventScroll:true});
+        if (steps.getBoundingClientRect().top < 0) action.scrollIntoView({block:"start"});
+      }
+    });
+    showLesson("centres");
+  }
+
+  const tutorial = manual.querySelector("#omgo-tutorial");
+  if (tutorial) initSphereTutorial(tutorial);
+
   function openLinkedAction(hash) {
-    const action = document.getElementById(hash.slice(1))?.closest("details.omgo-manual__action");
+    const target = document.getElementById(hash.slice(1));
+    const action = target?.closest("details.omgo-manual__action");
     if (action && manual.contains(action)) {
       action.open = true;
+      if (target.matches('[role="tabpanel"]')) document.getElementById(target.getAttribute("aria-labelledby"))?.click();
     }
   }
 
@@ -2200,14 +2273,14 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
   const groups = [
     {label:'Front', keys:['FT','FL','FR']},
     {label:'Edges', keys:['TR','TL','LR']},
-    // The reference point joins the two segments facing the back. Its position
-    // on the enlarged centre is the shared outer tip of those two SVG paths.
+    // Outer tips of the rounded triangle in centreDiagram(), measured along
+    // the three corner directions (90°, 330°, 210°). The colour seams are offset.
     {label:'Top', axis:'T', keys:['T.FT','T.TR','T.TL'],
-      corner:[285,231,'bottom'], inspect:'Tip the top of the sphere towards you.'},
+      corner:[300.8,239.6,'bottom'], inspect:'Tip the top of the sphere towards you.'},
     {label:'Left', axis:'R', keys:['R.TR','R.FR','R.LR'],
-      corner:[387,104,'top right'], inspect:'Bring the left side towards you, keeping the top up.'},
+      corner:[385,96.1,'top right'], inspect:'Bring the left side towards you, keeping the top up.'},
     {label:'Right', axis:'L', keys:['L.TL','L.LR','L.FL'],
-      corner:[229,82,'top left'], inspect:'Bring the right side towards you, keeping the top up.'}
+      corner:[216.9,93.1,'top left'], inspect:'Bring the right side towards you, keeping the top up.'}
   ];
   const groupFor = key => groups.findIndex(g => g.keys.includes(key));
   const describe = key => {
@@ -2215,6 +2288,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     return names[key] || g.label + ' centre, ' + ['top','lower left','lower right'][g.keys.indexOf(key)];
   };
   const shapes = Object.fromEntries(Array.from($('template').content.querySelectorAll('path'), p => [p.id,p.getAttribute('d')]));
+  dropdown.querySelectorAll('[data-outline]').forEach(path => path.setAttribute('d', shapes[path.dataset.outline]));
   const map = $('.ss-map'), photo = $('.ss-photo'), dialog = $('.ss-modal');
   const steps = Array.from($('.ss-steps').children);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2248,9 +2322,16 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
       fill="${colour}" fill-opacity="${emphasis ? .18 : .055}" stroke="${colour}" stroke-width="${emphasis?2.2:1.45}"/></g>`;
   }
   function arrow(d, guide=false) {
-    const id = guide ? 'ss-leader' : 'ss-flow';
-    return `<path d="${d}" fill="none" stroke="${guide?'#53796d':'#07594e'}" stroke-width="${guide?1.8:7}"
-      stroke-linecap="round" marker-end="url(#${id})" ${guide?'':'class="ss-trace" pathLength="1" stroke-dasharray="1 1"'} pointer-events="none"/>`;
+    if (guide) return `<path d="${d}" fill="none" stroke="#53796d" stroke-width="1.8"
+      stroke-linecap="round" marker-end="url(#ss-leader)" pointer-events="none"/>`;
+    // Match the static marker's reference point and scale (3.4 × 7 / 10).
+    return `<g pointer-events="none">
+      <path class="ss-trace" d="${d}" fill="none" stroke="#07594e" stroke-width="7"
+        stroke-linecap="round" marker-end="url(#ss-flow)" pathLength="1"/>
+      <g class="ss-arrowhead" style="offset-path: path('${d}')">
+        <use href="#ss-flow-tip" transform="scale(2.38) translate(-6 -5)"/>
+      </g>
+    </g>`;
   }
   function target(key, shape, transform, x, y, angle=0) {
     const id = input[key], set = validID(id), active = mode === 'entry';
@@ -2281,10 +2362,11 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     </g>`;
   }
   function edgeDiagram(rear) {
+    // Front side tangents are ±59.4°. The ES outline slopes down by 1.4° from right to left.
     const positions = rear ? [
       [63,79,60,'M90 96 L111 108'],[337,79,-60,'M310 96 L289 108'],[200,291,0,'M200 266 L200 250']
     ] : [
-      [200,29,0,'M200 54 L200 70'],[63,241,-60,'M90 224 L111 212'],[337,241,60,'M310 224 L289 212']
+      [200,29,0,'M200 54 L200 70'],[63,241,60.8,'M90 224 L111 212'],[337,241,-58,'M310 224 L289 212']
     ];
     const keys = groups[+rear].keys;
     const areas = keys.map(k => outline('ES_'+k,mode==='entry' ? `data-slot="${k}" aria-hidden="true"` : '',false,flagged(k)));
@@ -2326,6 +2408,15 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
         'Keep the button and charging port still.' : 'Keep the front ring still and the charging port at the bottom.'));
     return sphere(372,200,160,outline(axis==='F'?'ROTATION_F':'ES_F'+axis,'',true)) + arrow(cue[reverse?4:3]);
   }
+  function completionDiagram() {
+    // The front ring's first contour follows the ball. Omit the control panel cutout.
+    const silhouette = shapes.ROTATION_F.split(/(?=M)/)[0];
+    return sphere(362,200,160,`<g aria-hidden="true">
+      <path d="${silhouette}" fill="#07594e" fill-opacity=".74" stroke="#07594e" stroke-width="4"/>
+      <path d="M149 273 L236 360 L406 184" fill="none" stroke="white" stroke-width="40"
+        stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`);
+  }
   function copy(kicker,title,description) {
     $('.ss-kicker').textContent = kicker;
     $('.ss-copy h3').textContent = title;
@@ -2335,12 +2426,12 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     const defs = `<defs>
       <marker id="ss-leader" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto-start-reverse">
         <path d="M0 0 L10 5 L0 10 Z" fill="#53796d"/></marker>
-      <marker id="ss-flow" viewBox="0 0 10 10" markerWidth="3.4" markerHeight="3.4" refX="8" refY="5" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#07594e"/></marker>
+      <marker id="ss-flow" viewBox="0 0 10 10" markerWidth="3.4" markerHeight="3.4" refX="6" refY="5" orient="auto-start-reverse">
+        <path id="ss-flow-tip" d="M0 0 L10 5 L0 10 L2 5 Z" fill="#07594e"/></marker>
       </defs>`;
     let content;
     if (mode==='turn') content = turnDiagram();
-    else if (mode==='done') content = sphere(362,200,160,'');
+    else if (mode==='done') content = completionDiagram();
     else if (group>1) content = centreDiagram();
     else content = edgeDiagram(group===1);
     map.innerHTML = defs + content;
@@ -2349,6 +2440,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
 
   function updateSteps() {
     const frontReady = complete(groups[0].keys);
+    $('.ss-head [data-action="reset"]').disabled = filled() === 0;
     steps[0].disabled = locked();
     steps[1].disabled = locked() || !frontReady;
     steps[2].disabled = mode !== 'review';
@@ -2408,7 +2500,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     } else {
       feedback();
       const dest = groups.findIndex((x,i) => i!==group && !complete(x.keys));
-      next = primary('continue',group===0 ? 'Go to back →' :
+      next = primary('continue',group===0 ? 'Turn to back →' :
         dest<0 ? 'Check colours' : dest===1 ? 'Back edges →' : groups[dest].label+' centre →', !done);
     }
     return button('undo','Undo','secondary',!history.length) + next;
@@ -2436,7 +2528,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     $('.ss-buttons').innerHTML = controls();
     diagram();
     if (pending) map.querySelector(`[role="button"][data-slot="${pending}"]`)?.classList.add('ss-over');
-    if (focusTitle && dropdown.open) {
+    if (focusTitle && dropdown.open && !root.hidden) {
       $('.ss-copy h3').focus({preventScroll:true});
       if (dropdown.open && root.getBoundingClientRect().top < -12) dropdown.scrollIntoView({block:'start',behavior:'instant'});
     } else if (prev && !prev.isConnected) {
@@ -2605,9 +2697,9 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     paint(el.dataset.slot);
   });
 
-  // Load the photographic sequence only if the visitor opens this dropdown.
+  // Leave the solver untouched while the visitor is reading the tutorial.
   function start() {
-    if (!dropdown.open || ready) return;
+    if (!dropdown.open || root.hidden || ready) return;
     ready = true;
     photo.addEventListener('error', () => { $('.ss-stage').classList.add('ss-unavailable'); });
     photo.addEventListener('load', () => { $('.ss-stage').classList.remove('ss-unavailable'); });
@@ -2626,6 +2718,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
     render();
   }
   dropdown.addEventListener('toggle',start);
+  dropdown.querySelector('#omgo-solver-tab').addEventListener('click',start);
   start();
   dropdown.addEventListener('toggle', () => {
     if (!dropdown.open) document.documentElement.classList.remove('ss-in-view');
