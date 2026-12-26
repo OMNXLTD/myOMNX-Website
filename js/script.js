@@ -2345,19 +2345,22 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
         font-size="${set?20:26}" font-weight="${set?600:400}" fill="${set?ink(id):'#14655a'}">${set?number(id):'+'}</text>
     </g>`;
   }
-  // The dark meeting point in the 2048 px rear photo is just off centre.
+  // The dark meeting point in the rear photo is just off centre.
   // Use the same square as sphere() so the dot tracks both photo sizes.
-  function rearJunction(size, x, y, corner) {
+  function rearJunction(size, x, y, centre) {
     const cx = x + size * (1032 / 2048 - .5);
     const cy = y + size * (996 / 2048 - .5);
-    const labelX = corner ? 160 : 200;
+    const corner = centre?.corner;
+    const [labelX,labelY,lineY,spread] = centre ? centreGuides[centre.axis].label : [200,31,40,0];
+    const leader = (from,dx,dy) => `<line x1="${from}" y1="${lineY}" x2="${dx}" y2="${dy}"/>`;
     const dot = (dx,dy) => `<g transform="translate(${dx} ${dy})">
       <circle class="ss-rim" r="10"/><circle r="8.7"/></g>`;
     const desc = corner ? 'Reference point at the ' + corner[2] + ' corner of the enlarged centre.' :
       'Reference point where the top, left and right centres meet.';
     return `<g class="ss-junction" role="img" aria-label="${desc}">
-      <text x="${labelX}" y="31" text-anchor="middle">Reference point</text>
-      <line x1="${labelX}" y1="40" x2="${cx}" y2="${cy}"/>
+      <text x="${labelX}" y="${labelY}" text-anchor="middle">Reference point</text>
+      ${leader(labelX-spread,cx,cy)}
+      ${corner ? leader(labelX+spread,corner[0],corner[1]) : ''}
       ${dot(cx,cy)}${corner ? dot(corner[0],corner[1]) : ''}
     </g>`;
   }
@@ -2374,6 +2377,55 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
       arrow(line,true) + target(keys[i],'ES',`translate(${x} ${y}) rotate(${a}) scale(.44) translate(-108.6 -43.83)`,x,y)
     ).join('') + (rear ? rearJunction(296,200,160) : '');
   }
+
+  // Guides use 400 × 320 diagram coordinates. Labels specify text x/y,
+  // leader start y and horizontal spread. Arrows and seam pairs follow the
+  // enlarged map's upper-left, upper-right and bottom corners, in that order.
+  // On the back photograph R is on the viewer's left and L is on the right.
+  const centreGuides = {
+    T: {
+      label: [194,307,284,14],
+      projections: ['M42 83 C87 33 168 46 214 91', 'M156 87 C211 13 335 13 383 90',
+        'M98 146.6 C169 212 208 250 287 241'],
+      seams: ['M99 78 Q86 72 72 67', 'M99 78 Q114 72 126 67',
+        'M99 78 C103 99 95 113 82 122']
+    },
+    R: {
+      label: [314,23,30,49],
+      projections: ['M13 127 C68 88 146 77 213 92', 'M98 146.6 C115 27 321 9 375 82',
+        'M75 230 C145 255 224 259 296 241'],
+      seams: ['M36 182 Q21 174 13 162', 'M36 182 C55 169 64 166 84 172',
+        'M36 182 Q38 199 41 209']
+    },
+    L: {
+      label: [122,25,32,14],
+      projections: ['M98 146.6 C141 106 168 112 204 97', 'M179 125 C155 14 328 9 383 90',
+        'M123 230 C174 250 241 258 296 241'],
+      seams: ['M157 184 C139 176 133 164 128 147', 'M157 184 Q170 177 181 167',
+        'M157 184 Q155 201 154 212']
+    }
+  };
+  // The seams end slightly to one side of each rounded tip. Keep them on the
+  // segment boundaries, independently of the arrows pointing at the tips.
+  const mapSeams = [
+    'M303 129 C279 114 255 104 241 99 S232 87 228 82',
+    'M303 129 C328 115 350 102 368 97 Q375 95 387 104',
+    'M303 129 C303 154 304 195 302 213 Q301 224 285 231'
+  ];
+
+  function orientationGuides(axis) {
+    const {projections,seams} = centreGuides[axis];
+    const pairs = seams.map((d,i)=>`${d} ${mapSeams[i]}`);
+    return `<g class="ss-guides" aria-hidden="true">
+      <defs>
+        <marker id="ss-projection-tip" viewBox="0 0 10 10" markerWidth="5.6" markerHeight="5.6"
+          refX="10" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+      </defs>
+      <g class="ss-projections" marker-end="url(#ss-projection-tip)">${projections.map(d=>`<path d="${d}"/>`).join('')}</g>
+      <path class="ss-seam-base" d="${pairs.join(' ')}"/>
+      <g class="ss-seams">${pairs.map(d=>`<path d="${d}"/>`).join('')}</g>
+    </g>`;
+  }
   function centreDiagram() {
     const g = groups[group];
     const regions = groups.slice(2).map(({axis},i) => axis===g.axis ?
@@ -2381,10 +2433,10 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
       `<path data-area="${i+2}" d="${shapes['CS_'+axis]}" fill="transparent" stroke="#99a59c" class="ss-line"/>`);
     const coords = [[304,109],[251,163],[338,185]];
     const shape = g.keys.map((key,i) => target(key,'CS_'+(i+1),'translate(214 61) scale(.32)',...coords[i])).join('');
-    return sphere(252,97,150,regions.join('')) + arrow('M183 150 H207',true) + shape +
-      rearJunction(252,97,150,g.corner) +
-      `<g font-size="16" fill="#42544c" text-anchor="middle"><text x="97" y="272">Back view</text>
-       <text x="301" y="272">${g.label} centre</text></g>`;
+    return sphere(252,97,150,regions.join('')) + `<g class="ss-centre-map">${shape}</g>` + orientationGuides(g.axis) +
+      rearJunction(252,97,150,g) +
+      `<g font-size="16" fill="#42544c" text-anchor="middle"><text x="97" y="277">Back view</text>
+       <text x="301" y="277">${g.label} centre</text></g>`;
   }
 
   // Each arrow shows how the nearest piece starts moving in the fixed front view.
@@ -2482,7 +2534,7 @@ document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
       group===1 ? 'Find the three back pieces' : 'Match the ' + g.label.toLowerCase() + ' centre',
       group===0 ? 'Match the control panel’s orientation to the photo, with the USB-C port at 6 o’clock. Enter the colours of the three outlined pieces.' :
       group===1 ? 'Turn the whole sphere sideways until the panel faces away. Keep the top up. The orange dot marks where the three centres meet.' :
-      g.inspect + ' Both orange dots mark the same corner. Enter the three colours, then return to the back view.');
+      g.inspect + ' The orange dots mark the same corner. Match the dashed lines, enter the colours, then return to the back view.');
     updatePicker();
     let next;
     if (answer?.ok) {

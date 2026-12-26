@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&amp;display=swap" rel="stylesheet" />
-  <link href="css/universal.css?v=manual-sphere-11" rel="stylesheet" type="text/css" />
+  <link href="css/universal.css?v=manual-sphere-13" rel="stylesheet" type="text/css" />
   <link href="assets/favicon.jpg" rel="shortcut icon" type="image/x-icon" />
   <link href="assets/webclip.jpg" rel="apple-touch-icon" />
   <meta name="description" content="The OMNX tester guide to charging and using OMGO-mini and OMGO-sphere, including Flow mode, Pulse mode and safety." />
@@ -122,7 +122,7 @@
         <section class="omgo-manual__section" id="omgo-controls" aria-labelledby="omgo-controls-title">
           <p class="omgo-manual__eyebrow">03 / Quick reference</p>
           <h2 id="omgo-controls-title">One button, three gestures</h2>
-          <p>What the button does depends on whether OMGO is off or already in a mode. Open an action to see the steps.</p>
+          <p>OMGO has <strong>TWO</strong> massage modes: <a href="#omgo-flow">Flow mode</a> and <a href="#omgo-pulse">Pulse mode</a>. What the button does depends on whether OMGO is off or already in a mode. Open an action to see the steps.</p>
           <div class="omgo-manual__control-diagrams">
             <figure class="omgo-manual__control-diagram" data-omgo-diagram="long-press">
               <h3>Turn OMGO on or off</h3>
@@ -219,7 +219,7 @@
         <section class="omgo-manual__section" id="omgo-pulse" aria-labelledby="omgo-pulse-title">
           <p class="omgo-manual__eyebrow">05 / Record a rhythm</p>
           <h2 id="omgo-pulse-title">Pulse mode</h2>
-          <p>Double-tap from Flow mode to enter Pulse. The lights indicate whether the device is playing, ready to record or recording.</p>
+          <p>Double-tap from Flow mode to enter Pulse mode, the device is in <I>Playback</I> by default. The lights indicate whether the device is playing, ready to record or recording.</p>
 
           <figure class="omgo-manual__pulse-cycle" data-omgo-diagram="single-tap">
             <ol class="omgo-manual__states" role="list" aria-label="Pulse states in tap order">
@@ -254,9 +254,8 @@
             </ol>
             <figcaption>
               <strong>Tap once</strong> to move to the next state in the cycle.
-              <span>In <I>Ready to record</I>, OMGO automatically returns to <I>Playback</I> after 
-                <strong>4 seconds</strong> without button action.</span>
-              <span>During <I>Recording</I>, press once to save it and go to <I>Playback</I>. 
+              <span>In <I>Ready to record</I>, you may take as much time as you need to think of the rhythm you will record before you tap once again to start <I>Recording</I>.</span>
+              <span>In <I>Recording</I>, once you finished, press once to <strong>save</strong> it and go to <I>Playback</I>. 
                 The recording ends automatically after reaching the <strong>10-second</strong> limit.</span>
             </figcaption>
           </figure>
@@ -265,9 +264,9 @@
               <summary><span>Use Pulse mode and record a rhythm</span></summary>
               <div class="omgo-manual__action-body">
                 <ol id="omgo-record-motion">
-                  <li><strong>Shake to record:</strong> When the red light is pulsing, give minimal and sharp shakes in a mostly straight line. Avoid big swings or forceful shaking. Each detected shake makes the lights blink white, and in some models only, you’ll feel a <I>soft haptic feedback (this is an experimental feature)</I>.</li>
+                  <li><strong>Shake to record:</strong> When the red light is pulsing, give minimal and <strong>sharp</strong> shakes in a <strong>mostly straight line</strong>. Avoid big swings or forceful shaking. Each detected shake makes the lights <strong>blink white</strong>, and in some models only, you’ll feel a <I>soft haptic feedback (this is an experimental feature)</I>.</li>
                   <li><strong>Finish:</strong> Tap once to end the recording, or let it stop automatically after <strong>10 seconds</strong>.</li>
-                  <li><strong>Play it back:</strong> The lights turn orange. If OMGO detected any shakes, it plays your new rhythm in place of the previous one. If it didn’t record anything, it returns to playback without replacing your previous rhythm.</li>
+                  <li><strong>Play it back:</strong> The lights turn orange and OMGO plays your rhythm in loop. If OMGO detected any shakes, it plays your new rhythm in place of the previous one. If it didn’t record anything, it returns to playback without replacing your previous rhythm. OMGO remembers your rhythm even when it is turned off.</li>
                 </ol>
                 <p>During recording, if you interrupt by <I>double tapping</I> or <I>long pressing</I> the button, the ongoing recording will be cancelled and subsequent button action will follow.</p>
                 <figure class="omgo-manual__video" data-omgo-video="Use Pulse mode and record a rhythm">
@@ -302,9 +301,10 @@
             <details class="omgo-manual__action" id="omgo-twist-shell">
               <summary><span>Twist the shell</span></summary>
               <div class="omgo-manual__action-body">
-                <p><strong>IMPORTANT:</strong> Line up the corners of the shell pieces before turning a different section of the Sphere. 
-                  If the shell doesn’t turn easily, check that the corners are aligned. Twisting forcibly is <strong>not</strong> recommended.</p>
-                <p>Cannot solve or match the colours? Go to <a href="#solve-omgo">Solve the Sphere</a> below to read the tutorial or get help from our AI assistant, <I>SphereMaster</I>.</p>
+                <p><strong>IMPORTANT:</strong> Line up the <strong>corners</strong> of the shell pieces before turning a different section of the Sphere. 
+                  If the shell doesn’t turn easily, check that the <strong>corners are aligned</strong>.</p>
+                <p><strong>CAUTION:</strong> Twisting forcibly is NOT recommended.</p>
+                <p>Cannot <strong>solve</strong> or match the colours? Go to <a href="#solve-omgo">Solve the Sphere</a> below to read the tutorial or get help from our AI assistant, <I>SphereMaster</I>.</p>
                 <figure class="omgo-manual__video" data-omgo-video="Twist the OMGO-sphere shell">
                   <a href="https://player.vimeo.com/video/1254770386?autopause=0&amp;app_id=58479" target="_blank" rel="noopener">Watch the shell twist on Vimeo</a>
                 </figure>
@@ -580,7 +580,7 @@
   <div data-include="partials/footer.html"></div>
 
   <!-- Scripts: IMPORTANT ORDER -->
-  <script defer src="js/script.js?v=manual-sphere-11"></script>
+  <script defer src="js/script.js?v=manual-sphere-13"></script>
   <script defer src="js/partials.js"></script>
 </body>
 </html>
